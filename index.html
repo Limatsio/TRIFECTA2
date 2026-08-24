@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trifecta Cafetería — Pastelería, Té y Café</title>
+
+<!-- ============================================================
+     TRIFECTA CAFETERÍA — Prototipo beta SPA · VERSIÓN 2
+     Misma información real del negocio (Instagram, Google Maps),
+     dirección de arte totalmente distinta a la v1: en vez de
+     minimalismo editorial tipo Zara, aquí la referencia es el
+     "cuaderno de mercado de barrio" — papel, cinta, sellos de
+     tienda, etiquetas colgantes — coherente con un local chico,
+     de trato cercano, con vitrina y mesas de madera reales.
+     ============================================================ -->
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,600&family=Caveat:wght@600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --espresso: #241209; /* fondo profundo, tueste oscuro */
+    --paper:    #F3E7D0; /* papel envejecido — tarjetas, etiquetas */
+    --gold:     #D9A441; /* mostaza / dorado — acento cálido */
+    --sage:     #8FA35E; /* guiño a la marca real (verde salvia) */
+    --rust:     #B5502E; /* tinta de sello, ladrillo */
+    --ink:      #2A1A0F; /* texto sobre papel */
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background:var(--espresso);
+    color:var(--paper);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(circle at 15% 8%, rgba(217,164,65,.06), transparent 40%),
+      radial-gradient(circle at 85% 70%, rgba(143,163,94,.06), transparent 45%);
+  }
+  .font-display{ font-family:'Fraunces', serif; }
+  .font-hand{ font-family:'Caveat', cursive; }
+
+  ::selection{ background:var(--gold); color:var(--espresso); }
+  a:focus-visible, button:focus-visible, input:focus-visible{
+    outline:2px dashed var(--gold); outline-offset:4px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.001ms !important; transition-duration:.001ms !important; }
+  }
+
+  /* --- Firma visual: SELLO "TRIFECTA · EST." rotado, como estampado
+     de tienda de barrio en bolsas de papel/cajas de pastelería --- */
+  .stamp{
+    width:132px; height:132px; border-radius:50%;
+    border:2px solid var(--paper);
+    display:flex; align-items:center; justify-content:center;
+    transform:rotate(-9deg);
+    position:relative;
+  }
+  .stamp::before{
+    content:''; position:absolute; inset:8px; border-radius:50%;
+    border:1px dashed var(--paper); opacity:.6;
+  }
+  .stamp-text{
+    font-family:'Fraunces', serif; font-style:italic; font-weight:600;
+    text-align:center; line-height:1.15; font-size:.8rem; letter-spacing:.04em;
+  }
+
+  /* --- Etiqueta colgante de precio, con "hilo" dibujado en SVG --- */
+  .price-tag{ position:relative; }
+  .price-tag .string{
+    position:absolute; top:-14px; left:50%; transform:translateX(-50%);
+    width:2px; height:14px; background:var(--ink); opacity:.5;
+  }
+
+  /* --- Borde de papel rasgado entre secciones (SVG inline) --- */
+  .torn-top{ display:block; width:100%; height:34px; }
+  .torn-bottom{ display:block; width:100%; height:34px; transform:scaleY(-1); }
+
+  /* --- Cinta de embalaje sobre las fotos tipo polaroid --- */
+  .tape{
+    position:absolute; width:90px; height:26px;
+    background:rgba(243,231,208,.85);
+    box-shadow:0 2px 4px rgba(0,0,0,.25);
+  }
+
+  .polaroid{
+    background:var(--paper); padding:10px 10px 34px 10px;
+    box-shadow:0 14px 26px rgba(0,0,0,.35);
+  }
+
+  .card-lift{ transition: transform .3s ease, box-shadow .3s ease; }
+  .card-lift:hover{ transform: rotate(0deg) translateY(-6px) scale(1.015); }
+
+  .btn-scallop{
+    font-family:'Work Sans', sans-serif; letter-spacing:.06em;
+    border:2px solid var(--paper); background:transparent; color:var(--paper);
+    transition:background .25s ease, color .25s ease;
+  }
+  .btn-scallop:hover{ background:var(--paper); color:var(--espresso); }
+
+  .underline-hand{ position:relative; }
+  .underline-hand::after{
+    content:''; position:absolute; left:0; right:0; bottom:-4px; height:6px;
+    background:var(--gold); opacity:0; transform:scaleX(0); transform-origin:left;
+    transition:transform .3s ease, opacity .3s ease; z-index:-1; border-radius:2px;
+  }
+  .underline-hand:hover::after{ opacity:.35; transform:scaleX(1); }
+
+  .grain{ position:relative; }
+  .grain::after{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    mix-blend-mode:overlay;
+  }
+
+  .fade-up{ animation:fadeUp .8s ease both; }
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:translateY(0);} }
+
+  .cat-btn[aria-pressed="true"]{ background:var(--gold); color:var(--espresso); border-color:var(--gold); }
+
+  .modal-backdrop{ background:rgba(36,18,9,.7); backdrop-filter:blur(2px); }
+
+  .icon{ stroke:currentColor; stroke-width:1.5; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+
+  ::-webkit-scrollbar{ width:10px; }
+  ::-webkit-scrollbar-track{ background:var(--espresso); }
+  ::-webkit-scrollbar-thumb{ background:var(--gold); border-radius:0; }
+</style>
+</head>
+
+<body class="antialiased grain">
+
+<!-- ============ HEADER ============ -->
+<header id="site-header" class="fixed top-0 left-0 right-0 z-40 transition-all duration-500">
+  <div class="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between py-5">
+    <a href="#top" class="font-display italic text-3xl" style="color:var(--paper);">Trifecta</a>
+
+    <nav class="hidden md:flex items-center gap-8 text-sm" style="color:var(--paper);">
+      <a href="#pilares" class="underline-hand py-1 px-1">Los tres pilares</a>
+      <a href="#carta" class="underline-hand py-1 px-1">Carta</a>
+      <a href="#historia" class="underline-hand py-1 px-1">Nuestra historia</a>
+      <a href="#visitanos" class="underline-hand py-1 px-1">Visítanos</a>
+    </nav>
+
+    <button id="cart-toggle" class="relative flex items-center gap-2 text-sm" style="color:var(--paper);" aria-label="Abrir bolsa de pedido">
+      <svg class="icon w-5 h-5" viewBox="0 0 24 24"><path d="M4 8l1.5-3h13L20 8"/><path d="M4 8h16l-1.3 11.2a1 1 0 0 1-1 .8H6.3a1 1 0 0 1-1-.8L4 8Z"/></svg>
+      <span class="hidden sm:inline">Bolsa</span>
+      <span id="cart-count" class="absolute -top-2 -right-3 md:static md:ml-1 min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center text-[10px]" style="background:var(--rust); color:var(--paper);">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ HERO — collage de polaroids ============ -->
+<section id="top" class="relative w-full min-h-screen overflow-hidden flex items-center pt-28 pb-16">
+  <div class="max-w-7xl mx-auto px-6 md:px-10 w-full grid md:grid-cols-2 gap-10 items-center">
+
+    <div class="fade-up" style="animation-delay:.1s;">
+      <span class="font-hand text-3xl block mb-3" style="color:var(--gold); transform:rotate(-3deg);">
+        pastelería · té · café
+      </span>
+      <h1 class="font-display text-5xl md:text-6xl leading-[1.02] mb-6" style="color:var(--paper);">
+        La mejor
+        <span class="italic" style="color:var(--gold);">combinación</span>
+        es de tres.
+      </h1>
+      <p class="max-w-sm text-sm md:text-base leading-relaxed mb-8" style="color:var(--paper); opacity:.75;">
+        Un punto de encuentro de barrio para disfrutar, conectar y trabajar.
+        Todo hecho a mano, todos los días, en La Florida.
+      </p>
+      <div class="flex items-center gap-6">
+        <a href="#carta" class="btn-scallop inline-block px-7 py-3 text-sm">Ver la carta</a>
+        <div class="stamp shrink-0" aria-hidden="true">
+          <span class="stamp-text" style="color:var(--paper);">Trifecta<br><span style="font-size:.6rem; letter-spacing:.15em;">EST. BARRIO</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collage de fotos tipo polaroid con cinta -->
+    <div class="relative h-[440px] md:h-[520px] fade-up" style="animation-delay:.3s;">
+      <div class="polaroid absolute w-[62%] left-[2%] top-[6%]" style="transform:rotate(-6deg); z-index:2;">
+        <div class="tape" style="top:-14px; left:20px; transform:rotate(-8deg);"></div>
+        <img src="https://images.unsplash.com/photo-1541167760496-1628856ab772?fit=crop&w=700&q=80" alt="Latte con arte en taza de cerámica" class="w-full aspect-[4/5] object-cover">
+        <p class="font-hand text-center text-lg mt-2" style="color:var(--ink);">café de la casa</p>
+      </div>
+      <div class="polaroid absolute w-[55%] right-[0%] top-[26%]" style="transform:rotate(5deg); z-index:3;">
+        <div class="tape" style="top:-14px; right:16px; transform:rotate(7deg);"></div>
+        <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?fit=crop&w=700&q=80" alt="Tartaleta de frutos rojos" class="w-full aspect-[4/5] object-cover">
+        <p class="font-hand text-center text-lg mt-2" style="color:var(--ink);">tartaleta del día</p>
+      </div>
+      <div class="polaroid absolute w-[50%] left-[14%] bottom-0" style="transform:rotate(2deg); z-index:4;">
+        <div class="tape" style="top:-14px; left:16px; transform:rotate(-3deg);"></div>
+        <img src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?fit=crop&w=700&q=80" alt="Té en tetera de cerámica esmaltada" class="w-full aspect-[4/5] object-cover">
+        <p class="font-hand text-center text-lg mt-2" style="color:var(--ink);">té de la tarde</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- borde de papel rasgado -->
+<svg class="torn-top" viewBox="0 0 1200 34" preserveAspectRatio="none"><path d="M0 34 L0 14 Q30 0 60 14 T120 14 T180 14 T240 14 T300 14 T360 14 T420 14 T480 14 T540 14 T600 14 T660 14 T720 14 T780 14 T840 14 T900 14 T960 14 T1020 14 T1080 14 T1140 14 T1200 14 L1200 34 Z" fill="var(--paper)"/></svg>
+
+<main style="background:var(--paper); color:var(--ink);">
+
+<!-- ============ LOS TRES PILARES ============ -->
+<section id="pilares" class="max-w-7xl mx-auto px-6 md:px-10 pt-4 pb-20">
+  <span class="font-hand text-2xl block mb-2" style="color:var(--rust); transform:rotate(-2deg);">nuestros tres oficios</span>
+  <h2 class="font-display text-3xl md:text-5xl leading-tight max-w-2xl mb-14">
+    No elegimos entre pastelería, té y café. <span class="italic" style="color:var(--rust);">Hacemos los tres, bien.</span>
+  </h2>
+
+  <div class="grid md:grid-cols-3 gap-8">
+    <article class="card-lift relative" style="transform:rotate(-2deg);">
+      <div class="relative">
+        <img src="https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?fit=crop&w=800&q=80" alt="Espresso" class="w-full aspect-[4/5] object-cover border-4" style="border-color:var(--paper); outline:2px solid var(--ink);">
+        <div class="stamp absolute -bottom-8 -right-6 !w-24 !h-24" style="background:var(--paper); border-color:var(--ink);">
+          <span class="stamp-text" style="color:var(--ink); font-size:.65rem;">Café</span>
+        </div>
+      </div>
+      <p class="text-sm mt-10 max-w-xs" style="opacity:.75;">Espresso, cortados y filtrados, servidos en cerámica crema.</p>
+    </article>
+
+    <article class="card-lift relative" style="transform:rotate(1.5deg);">
+      <div class="relative">
+        <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?fit=crop&w=800&q=80" alt="Tartaleta de frutos rojos" class="w-full aspect-[4/5] object-cover border-4" style="border-color:var(--paper); outline:2px solid var(--ink);">
+        <div class="stamp absolute -bottom-8 -right-6 !w-24 !h-24" style="background:var(--paper); border-color:var(--ink);">
+          <span class="stamp-text" style="color:var(--ink); font-size:.65rem;">Pastelería</span>
+        </div>
+      </div>
+      <p class="text-sm mt-10 max-w-xs" style="opacity:.75;">Tartaletas, tartas y horneados de producción propia, diarios.</p>
+    </article>
+
+    <article class="card-lift relative" style="transform:rotate(-1deg);">
+      <div class="relative">
+        <img src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?fit=crop&w=800&q=80" alt="Té en tetera esmaltada verde oliva" class="w-full aspect-[4/5] object-cover border-4" style="border-color:var(--paper); outline:2px solid var(--ink);">
+        <div class="stamp absolute -bottom-8 -right-6 !w-24 !h-24" style="background:var(--paper); border-color:var(--ink);">
+          <span class="stamp-text" style="color:var(--ink); font-size:.65rem;">Té</span>
+        </div>
+      </div>
+      <p class="text-sm mt-10 max-w-xs" style="opacity:.75;">Infusiones de hoja, servidas en tetera o taza, con flor y cítrico.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ CARTA CON FILTROS — estilo pizarra de mercado ============ -->
+<!-- PRECIOS DE EJEMPLO — confirmar carta real con el dueño antes de enviar como propuesta final -->
+<section id="carta" class="px-6 md:px-10 py-20" style="background:var(--espresso); color:var(--paper);">
+  <div class="max-w-7xl mx-auto">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
+      <div>
+        <span class="font-hand text-2xl block mb-2" style="color:var(--gold); transform:rotate(-2deg);">la pizarra de hoy</span>
+        <h2 class="font-display text-3xl md:text-5xl">Lo de siempre, hecho con cuidado.</h2>
+      </div>
+      <p class="font-hand text-xl max-w-xs" style="color:var(--paper); opacity:.6;">precios de referencia — carta real muy pronto</p>
+    </div>
+
+    <div class="flex flex-wrap gap-3 mb-12" id="filters" role="group" aria-label="Filtrar carta por categoría">
+      <button class="cat-btn px-5 py-2 text-sm border rounded-full transition-colors" style="border-color:var(--gold); color:var(--paper);" data-filter="all" aria-pressed="true">Todo</button>
+      <button class="cat-btn px-5 py-2 text-sm border rounded-full transition-colors" style="border-color:var(--gold); color:var(--paper);" data-filter="cafe" aria-pressed="false">Café</button>
+      <button class="cat-btn px-5 py-2 text-sm border rounded-full transition-colors" style="border-color:var(--gold); color:var(--paper);" data-filter="pasteleria" aria-pressed="false">Pastelería</button>
+      <button class="cat-btn px-5 py-2 text-sm border rounded-full transition-colors" style="border-color:var(--gold); color:var(--paper);" data-filter="te" aria-pressed="false">Té</button>
+    </div>
+
+    <div id="product-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+  </div>
+</section>
+
+<!-- ============ SECCIÓN DE MARCA — "punto de encuentro" ============ -->
+<section id="historia" class="max-w-7xl mx-auto px-6 md:px-10 py-24 grid md:grid-cols-2 gap-14 items-center">
+  <div class="polaroid" style="transform:rotate(-2deg);">
+    <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?fit=crop&w=900&q=80" alt="Personas trabajando y conversando en una cafetería" class="w-full aspect-[4/5] object-cover">
+    <p class="font-hand text-center text-xl mt-2">encontrarse, trabajar, quedarse</p>
+  </div>
+  <div>
+    <span class="font-hand text-2xl block mb-2" style="color:var(--rust); transform:rotate(-2deg);">nuestra historia</span>
+    <h2 class="font-display italic text-3xl md:text-4xl leading-snug mb-6">
+      Un punto de encuentro para disfrutar, conectar y trabajar.
+    </h2>
+    <p class="text-sm md:text-base leading-relaxed max-w-md" style="opacity:.8;">
+      Trifecta nació de una idea simple: la mejor combinación es de tres.
+      Pastelería, té y café, hechos con el mismo nivel de detalle, en un
+      espacio pensado tanto para quedarse un rato como para llevar.
+      Mesas para trabajar, wifi y tiempo — no solo una parada rápida.
+    </p>
+  </div>
+</section>
+
+<!-- ============ PRUEBA SOCIAL — nota pegada tipo post-it ============ -->
+<section class="px-6 md:px-10 py-20" style="background:var(--sage); color:var(--espresso);">
+  <div class="max-w-2xl mx-auto text-center">
+    <span class="font-hand text-2xl block mb-6">reseña real · google maps</span>
+    <p class="font-display italic text-2xl md:text-4xl leading-snug mb-6">
+      "Atienden excelente... se preocupan de los detalles y lo más
+      importante... tienen excelentes productos."
+    </p>
+    <div class="flex items-center justify-center gap-2 text-sm">
+      <span>Cliente en Google</span><span>·</span><span aria-label="5 de 5 estrellas">★★★★★</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VISÍTANOS ============ -->
+<section id="visitanos" class="max-w-7xl mx-auto px-6 md:px-10 py-24 grid md:grid-cols-2 gap-14">
+  <div>
+    <span class="font-hand text-2xl block mb-2" style="color:var(--rust); transform:rotate(-2deg);">visítanos</span>
+    <h2 class="font-display italic text-3xl md:text-4xl mb-8">Te esperamos en La Florida.</h2>
+
+    <div class="flex items-start gap-4 mb-6">
+      <svg class="icon w-5 h-5 mt-1 shrink-0" viewBox="0 0 24 24"><path d="M12 21s-7-6.4-7-11a7 7 0 0 1 14 0c0 4.6-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <p class="text-sm leading-relaxed">Alonso de Ercilla 1380<br>La Florida, Región Metropolitana, Chile</p>
+    </div>
+
+    <div class="flex items-start gap-4 mb-6">
+      <svg class="icon w-5 h-5 mt-1 shrink-0" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+      <div class="text-sm leading-relaxed">
+        <p>Lunes a viernes · 9:00 – 18:00</p>
+        <p style="opacity:.6;">Sábado y domingo · Cerrado</p>
+        <p id="open-indicator" class="mt-3 text-xs font-semibold inline-flex items-center gap-2"></p>
+      </div>
+    </div>
+
+    <div class="flex items-start gap-4">
+      <svg class="icon w-5 h-5 mt-1 shrink-0" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 3v4M15 3v4"/><path d="M8 12h1M12 12h1M16 12h1M8 16h1M12 16h1"/></svg>
+      <a href="https://www.instagram.com/trifecta.cafeteria" target="_blank" rel="noopener" class="text-sm underline-hand">@trifecta.cafeteria en Instagram</a>
+    </div>
+  </div>
+
+  <div class="polaroid" style="transform:rotate(2deg);">
+    <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?fit=crop&w=900&q=80" alt="Vista de barrio residencial, referencia de ubicación" class="w-full aspect-[4/5] object-cover">
+    <p class="font-hand text-center text-xl mt-2">insertar mapa real aquí</p>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="px-6 md:px-10 py-14" style="background:var(--espresso); color:var(--paper);">
+  <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+    <div>
+      <p class="font-display italic text-2xl mb-2">Trifecta</p>
+      <p class="text-xs" style="opacity:.6;">Pastelería · Té · Café — La Florida</p>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-6 text-sm">
+      <a href="https://www.instagram.com/trifecta.cafeteria" target="_blank" rel="noopener" class="underline-hand">Instagram</a>
+      <a href="#visitanos" class="underline-hand">Ubicación</a>
+      <a href="#carta" class="underline-hand">Carta</a>
+    </div>
+  </div>
+  <p class="max-w-7xl mx-auto mt-10 pt-6 text-[10px]" style="opacity:.4; border-top:1px dashed rgba(243,231,208,.2);">
+    Prototipo beta de diseño — no es el sitio en producción.
+  </p>
+</footer>
+
+<!-- ============ MODAL DE PRODUCTO ============ -->
+<div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="w-full max-w-lg polaroid" style="transform:rotate(-1deg);">
+    <div class="relative">
+      <img id="modal-img" src="" alt="" class="w-full h-64 object-cover">
+      <button id="modal-close" class="absolute top-3 right-3 w-9 h-9 flex items-center justify-center" style="background:var(--paper); border:2px solid var(--ink);" aria-label="Cerrar ficha de producto">
+        <svg class="icon w-4 h-4" style="color:var(--ink);" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="pt-5 px-2">
+      <span id="modal-cat" class="font-hand text-xl" style="color:var(--rust);"></span>
+      <h3 id="modal-title" class="font-display italic text-3xl mt-1 mb-3" style="color:var(--ink);"></h3>
+      <p id="modal-desc" class="text-sm leading-relaxed mb-6" style="color:var(--ink); opacity:.8;"></p>
+      <div class="flex items-center justify-between pb-2">
+        <span id="modal-price" class="font-hand text-2xl" style="color:var(--ink);"></span>
+        <button id="modal-add" class="text-sm px-6 py-3" style="background:var(--ink); color:var(--paper);">Agregar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PANEL DE PEDIDO (BOLSA) ============ -->
+<div id="cart-panel" class="fixed inset-y-0 right-0 z-50 w-full sm:w-[420px] translate-x-full transition-transform duration-500 flex flex-col" style="background:var(--paper); color:var(--ink); box-shadow:-10px 0 30px rgba(0,0,0,.35);">
+  <div class="flex items-center justify-between px-6 py-5" style="border-bottom:2px dashed var(--ink);">
+    <h3 class="font-display italic text-2xl">Tu bolsa</h3>
+    <button id="cart-close" aria-label="Cerrar bolsa de pedido">
+      <svg class="icon w-5 h-5" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <div id="cart-items" class="flex-1 overflow-y-auto px-6 py-4 space-y-4"></div>
+
+  <div class="px-6 py-6" style="border-top:2px dashed var(--ink);">
+    <div class="mb-5">
+      <p class="font-hand text-lg mb-2">método de entrega</p>
+      <div class="grid grid-cols-2 gap-2" id="delivery-select" role="group" aria-label="Método de entrega">
+        <button data-delivery="retiro" class="delivery-btn px-3 py-2 text-xs uppercase border" style="border-color:var(--ink); color:var(--ink);" aria-pressed="true">Retiro en local</button>
+        <button data-delivery="despacho" class="delivery-btn px-3 py-2 text-xs uppercase border" style="border-color:var(--ink); color:var(--ink);" aria-pressed="false">Despacho barrio</button>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between mb-5 text-sm font-semibold">
+      <span>Total</span><span id="cart-total">$0</span>
+    </div>
+
+    <button id="cart-whatsapp" class="w-full flex items-center justify-center gap-3 text-sm py-4" style="background:var(--ink); color:var(--paper);">
+      <svg class="icon w-4 h-4" viewBox="0 0 24 24"><path d="M4 20l1.4-4.2A8 8 0 1 1 9 19.6L4 20Z"/><path d="M8.5 9.5c0 3 2.5 5.5 5.5 5.5"/></svg>
+      Enviar pedido por WhatsApp
+    </button>
+    <!-- WHATSAPP DE EJEMPLO — número aún no confirmado en la ficha pública -->
+    <p class="text-[10px] mt-3 text-center" style="opacity:.5;">Número de WhatsApp de ejemplo — confirmar con el local</p>
+  </div>
+</div>
+<div id="cart-overlay" class="fixed inset-0 z-40 hidden modal-backdrop"></div>
+
+<script>
+/* ==========================================================
+   Misma lógica funcional que la v1 (datos, carrito, filtros,
+   modal, entrega, WhatsApp, indicador de horario) — solo cambia
+   la piel visual.
+   PRECIOS DE EJEMPLO — confirmar carta real con el dueño antes
+   de enviar como propuesta final.
+   ========================================================== */
+const PRODUCTS = [
+  { id:'p1', cat:'cafe', label:'Café', name:'Latte', price:3200,
+    desc:'Espresso doble con leche vaporizada, servido en taza de cerámica crema.',
+    img:'https://images.unsplash.com/photo-1541167760496-1628856ab772?fit=crop&w=1200&q=80' },
+  { id:'p2', cat:'cafe', label:'Café', name:'Cortado', price:2500,
+    desc:'Espresso cortado con un toque de leche, cuerpo intenso y suave.',
+    img:'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?fit=crop&w=1200&q=80' },
+  { id:'p3', cat:'cafe', label:'Café', name:'Espresso', price:2000,
+    desc:'Extracción corta y concentrada, tueste de especialidad.',
+    img:'https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?fit=crop&w=1200&q=80' },
+  { id:'p4', cat:'pasteleria', label:'Pastelería', name:'Tartaleta de Frutos Rojos', price:3500,
+    desc:'Base crocante, crema pastelera y frambuesas y arándanos frescos.',
+    img:'https://images.unsplash.com/photo-1488477181946-6428a0291777?fit=crop&w=1200&q=80' },
+  { id:'p5', cat:'pasteleria', label:'Pastelería', name:'Tarta de Limón Merengada', price:3200,
+    desc:'Crema de limón sobre base de mantequilla, coronada con merengue.',
+    img:'https://images.unsplash.com/photo-1519869325930-281384150729?fit=crop&w=1200&q=80' },
+  { id:'p6', cat:'pasteleria', label:'Pastelería', name:'Croissant de Almendras', price:2800,
+    desc:'Hojaldre de mantequilla relleno de crema de almendras, horneado diario.',
+    img:'https://images.unsplash.com/photo-1555507036-ab1f4038808a?fit=crop&w=1200&q=80' },
+  { id:'p7', cat:'te', label:'Té', name:'Té de Flor de Jamaica', price:2800,
+    desc:'Infusión floral y cítrica, servida en tetera de cerámica esmaltada.',
+    img:'https://images.unsplash.com/photo-1544787219-7f47ccb76574?fit=crop&w=1200&q=80' },
+  { id:'p8', cat:'te', label:'Té', name:'Té Verde con Cítrico', price:2800,
+    desc:'Té verde de hoja con notas cítricas, servido en porcelana blanca.',
+    img:'https://images.unsplash.com/photo-1556679343-c7306c1976bc?fit=crop&w=1200&q=80' },
+  { id:'p9', cat:'te', label:'Té', name:'Infusión de Hierbas', price:2500,
+    desc:'Mezcla de hierbas de la casa, sin cafeína, ideal para la tarde.',
+    img:'https://images.unsplash.com/photo-1597481499750-3e6b22637e12?fit=crop&w=1200&q=80' },
+];
+
+const fmt = n => '$' + n.toLocaleString('es-CL');
+const rotations = [-2,1.5,-1,2,-1.5,1,-2.5,1.8,-1.2];
+
+const grid = document.getElementById('product-grid');
+function renderProducts(filter){
+  grid.innerHTML = '';
+  const list = filter === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.cat === filter);
+  list.forEach((p, i)=>{
+    const card = document.createElement('article');
+    card.className = 'card-lift cursor-pointer price-tag';
+    card.style.background = 'var(--paper)';
+    card.style.color = 'var(--ink)';
+    card.style.padding = '10px 10px 16px 10px';
+    card.style.transform = `rotate(${rotations[i % rotations.length]}deg)`;
+    card.setAttribute('data-id', p.id);
+    card.innerHTML = `
+      <div class="string"></div>
+      <div class="aspect-square overflow-hidden mb-3">
+        <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover">
+      </div>
+      <div class="px-1 pb-1 flex items-start justify-between gap-3">
+        <div>
+          <p class="font-hand text-lg leading-none" style="color:var(--rust);">${p.label}</p>
+          <h3 class="font-display italic text-xl mt-1">${p.name}</h3>
+        </div>
+        <span class="font-hand text-2xl shrink-0" style="color:var(--rust);">${fmt(p.price)}</span>
+      </div>`;
+    card.addEventListener('click', ()=> openModal(p.id));
+    grid.appendChild(card);
+  });
+}
+renderProducts('all');
+
+document.querySelectorAll('.cat-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.cat-btn').forEach(b=>b.setAttribute('aria-pressed','false'));
+    btn.setAttribute('aria-pressed','true');
+    renderProducts(btn.dataset.filter);
+  });
+});
+
+const modal = document.getElementById('product-modal');
+let modalProductId = null;
+function openModal(id){
+  const p = PRODUCTS.find(x=>x.id===id);
+  if(!p) return;
+  modalProductId = id;
+  document.getElementById('modal-img').src = p.img;
+  document.getElementById('modal-img').alt = p.name;
+  document.getElementById('modal-cat').textContent = p.label;
+  document.getElementById('modal-title').textContent = p.name;
+  document.getElementById('modal-desc').textContent = p.desc;
+  document.getElementById('modal-price').textContent = fmt(p.price);
+  modal.classList.remove('hidden'); modal.classList.add('flex');
+}
+function closeModal(){ modal.classList.add('hidden'); modal.classList.remove('flex'); }
+document.getElementById('modal-close').addEventListener('click', closeModal);
+modal.addEventListener('click', e=>{ if(e.target === modal) closeModal(); });
+document.getElementById('modal-add').addEventListener('click', ()=>{
+  if(modalProductId){ addToCart(modalProductId); closeModal(); openCart(); }
+});
+
+let cart = {};
+const cartPanel = document.getElementById('cart-panel');
+const cartOverlay = document.getElementById('cart-overlay');
+
+function addToCart(id){ cart[id] = (cart[id]||0)+1; renderCart(); }
+function changeQty(id, delta){
+  cart[id] = (cart[id]||0)+delta;
+  if(cart[id] <= 0) delete cart[id];
+  renderCart();
+}
+function renderCart(){
+  const container = document.getElementById('cart-items');
+  const ids = Object.keys(cart);
+  const count = ids.reduce((s,id)=>s+cart[id],0);
+  document.getElementById('cart-count').textContent = count;
+
+  if(ids.length === 0){
+    container.innerHTML = `<p class="font-hand text-xl opacity-50 mt-10 text-center">Tu bolsa está vacía.</p>`;
+  } else {
+    container.innerHTML = ids.map(id=>{
+      const p = PRODUCTS.find(x=>x.id===id);
+      return `
+      <div class="flex items-center gap-3">
+        <img src="${p.img}" alt="${p.name}" class="w-16 h-16 object-cover shrink-0 border-2" style="border-color:var(--ink);">
+        <div class="flex-1 min-w-0">
+          <p class="font-display italic text-lg leading-none">${p.name}</p>
+          <p class="text-xs mt-1" style="opacity:.6;">${fmt(p.price)}</p>
+        </div>
+        <div class="flex items-center gap-2 text-sm">
+          <button aria-label="Restar" class="w-6 h-6 border" style="border-color:var(--ink);" onclick="changeQty('${id}',-1)">–</button>
+          <span>${cart[id]}</span>
+          <button aria-label="Sumar" class="w-6 h-6 border" style="border-color:var(--ink);" onclick="changeQty('${id}',1)">+</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  const total = ids.reduce((s,id)=> s + PRODUCTS.find(x=>x.id===id).price * cart[id], 0);
+  document.getElementById('cart-total').textContent = fmt(total);
+}
+renderCart();
+
+function openCart(){ cartPanel.classList.remove('translate-x-full'); cartOverlay.classList.remove('hidden'); }
+function closeCart(){ cartPanel.classList.add('translate-x-full'); cartOverlay.classList.add('hidden'); }
+document.getElementById('cart-toggle').addEventListener('click', openCart);
+document.getElementById('cart-close').addEventListener('click', closeCart);
+cartOverlay.addEventListener('click', closeCart);
+
+let deliveryMethod = 'retiro';
+document.querySelectorAll('.delivery-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.delivery-btn').forEach(b=>{
+      b.setAttribute('aria-pressed','false');
+      b.style.background = 'transparent'; b.style.color = 'var(--ink)';
+    });
+    btn.setAttribute('aria-pressed','true');
+    btn.style.background = 'var(--ink)'; btn.style.color = 'var(--paper)';
+    deliveryMethod = btn.dataset.delivery;
+  });
+});
+document.querySelector('.delivery-btn[data-delivery="retiro"]').style.background = 'var(--ink)';
+document.querySelector('.delivery-btn[data-delivery="retiro"]').style.color = 'var(--paper)';
+
+// NÚMERO DE EJEMPLO — reemplazar por el WhatsApp real confirmado con el dueño.
+const WHATSAPP_NUMBER = '56900000000';
+document.getElementById('cart-whatsapp').addEventListener('click', ()=>{
+  const ids = Object.keys(cart);
+  if(ids.length === 0) return;
+  const lines = ids.map(id=>{
+    const p = PRODUCTS.find(x=>x.id===id);
+    return `• ${cart[id]}x ${p.name} — ${fmt(p.price * cart[id])}`;
+  });
+  const total = ids.reduce((s,id)=> s + PRODUCTS.find(x=>x.id===id).price * cart[id], 0);
+  const deliveryLabel = deliveryMethod === 'retiro' ? 'Retiro en local' : 'Despacho barrio';
+  const text = `Hola Trifecta! Quiero hacer este pedido:%0A%0A${lines.join('%0A')}%0A%0ATotal: ${fmt(total)}%0AEntrega: ${deliveryLabel}`;
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank');
+});
+
+function updateOpenIndicator(){
+  const now = new Date();
+  const day = now.getDay();
+  const hour = now.getHours() + now.getMinutes()/60;
+  const isWeekday = day >= 1 && day <= 5;
+  const isOpen = isWeekday && hour >= 9 && hour < 18;
+  const el = document.getElementById('open-indicator');
+  if(isOpen){
+    el.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:#5C7A3D;display:inline-block;"></span> Abierto ahora`;
+    el.style.color = '#3B5C22';
+  } else {
+    el.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:#8a3b3b;display:inline-block;"></span> Cerrado ahora`;
+    el.style.color = '#7a3b3b';
+  }
+}
+updateOpenIndicator();
+setInterval(updateOpenIndicator, 60000);
+
+const header = document.getElementById('site-header');
+function updateHeader(){
+  if(window.scrollY > 60){
+    header.style.background = 'rgba(36,18,9,0.9)';
+    header.style.backdropFilter = 'blur(6px)';
+    header.style.boxShadow = '0 1px 0 rgba(217,164,65,0.2)';
+  } else {
+    header.style.background = 'transparent';
+    header.style.backdropFilter = 'none';
+    header.style.boxShadow = 'none';
+  }
+}
+window.addEventListener('scroll', updateHeader);
+updateHeader();
+</script>
+
+</body>
+</html>
